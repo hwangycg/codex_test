@@ -1,0 +1,62 @@
+lpcodec C model 使用操作手冊
+
+概要
+- 這是單檔 C++ 的 H.264 I-slice CAVLC encoder 範例
+- 支援 YUV420 / YUV422 planar 輸入，輸出 out.h264，並可用 xxd 產生 out.hex
+
+環境需求
+- g++ (C++17)
+- xxd
+- 若要使用 yt2yuv.sh：yt-dlp、ffmpeg
+
+檔案說明
+- lpcodec.cpp: 主程式與編碼核心
+- lpcodec.hpp: 參數與表格
+- build.sh: 編譯腳本
+- run.sh: 執行並產生 out.hex
+- yt2yuv.sh: 下載 YouTube 並轉成 YUV420
+- out.h264/out.hex: 產出結果
+
+快速開始
+1) 編譯
+   ./build.sh
+
+2) 執行 (產生 out.h264 與 out.hex)
+   ./run.sh [input.yuv width height frames [fmt] [out_prefix] [pframes]]
+   fmt: 420|422|yuv420p|yuv422p (預設 420)
+   pframes: 1~4 (每個 I frame 後的 P frame 數量，預設 4)
+
+3) 在out.mp4中觀看結果
+
+輸入檔案與解析度設定
+請使用執行參數指定輸入檔案與解析度：
+- ./run.sh [input.yuv width height frames [fmt] [out_prefix] [pframes]]
+
+範例
+const char *filename = "./yt_WO2b03Zdu4Q_1920x1080.yuv";
+uint32_t frame_num = 1;
+uint32_t frame_width = 1920;
+uint32_t frame_height = 1080;
+
+將 YouTube 影片轉成 YUV420 (可選)
+1) 下載並轉換 (預設 640p、5 秒)
+   ./yt2yuv.sh
+
+2) 指定解析度與秒數
+   ./yt2yuv.sh --fmt 360p --duration 1 https://www.youtube.com/watch?v=WO2b03Zdu4Q
+
+可用解析度
+- 360p = 640x360
+- 640p = 640x640
+- 720p = 1280x720
+- 1080p = 1920x1080
+
+常見問題
+- out.hex 與 golden.hex 不同：
+  - 確認使用相同的輸入 YUV 檔案與解析度
+  - 確認 frame_num 設為 1 (目前只驗證單幀)
+  - 重新執行 ./build.sh 與 ./run.sh
+
+備註
+- 支援 I/P-slice (CAVLC)，P frame 使用 I frame 參考且 MV 固定為 0
+- 目前需手動更改frameSet->global_qp 調整QP 數值。
